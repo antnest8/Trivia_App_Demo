@@ -1,0 +1,3 @@
+instance/test.db
+__pycache__/*
+instance/*
