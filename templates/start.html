@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+
+{% block head %}
+<title>TriviaMania</title>
+{% endblock %}
+
+
+{% block body %}
+<div class="canvas">
+    <h1>TriviaMania</h1>
+    <form action="/" method="POST">
+        <div class="cats">
+            <fieldset>
+                <label><input type="radio" name="cat" value=21>Sports</label>
+            </fieldset>
+        </div>
+        <div class="difs">
+            <fieldset>
+                <label><input type="radio" name="diff" value="easy">Easy</label>
+                <label><input type="radio" name="diff" value="medium">Medium</label>
+                <label><input type="radio" name="diff" value="hard">Hard</label>
+            </fieldset>
+        </div>
+        <div class="start_game">
+            <input type="submit">
+        </div>  
+    </form>
+    
+
+</div>
+{% endblock %}

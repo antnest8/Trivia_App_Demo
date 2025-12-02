@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block head %} {% endblock %}
+
+
+{% block body %}
+
+<h1>{{ grade }}</h1>
+
+<form action="/game" method="GET">
+    <button>Next Question</button>
+</form>
+
+{% endblock %}

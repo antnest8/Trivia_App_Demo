@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block head %}{% endblock %}
+
+{% block body %}
+<div class="progress-bar">
+</div>
+<div class="question-box">
+    <div class="top-box">
+        <div></div>
+        <div>
+            <h1>{{ question_text }}</h1>
+        </div>
+    </div>
+    <div class="bottom-box">
+        <form action="/game?question_id={{ question_id }}" method="POST">
+            {% for choice in choices %}
+                <div class="choice">
+                    <label><input value="{{ choice }}" type="radio" name="selected" class="choice-button">{{ choice }}</label>
+                </div>
+            {% endfor %}
+            <input type="submit">
+        </form>
+    </div>
+</div>
+{% endblock %}
