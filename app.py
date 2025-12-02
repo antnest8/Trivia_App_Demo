@@ -7,6 +7,11 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trivia.db'
 db = SQLAlchemy(app)
 
 
+'''
+-----------------------------------------------------------------------------------------------
+                                        Database Models
+-----------------------------------------------------------------------------------------------
+'''
 class Question(db.Model):
     __tablename__ = 'question'
     id = db.Column(db.Integer, primary_key=True)
@@ -29,6 +34,15 @@ class Game(db.Model):
     questions = db.relationship('Question', backref='game', lazy=True)
 
 
+
+
+
+
+'''
+-----------------------------------------------------------------------------------------------
+                                            Routes
+-----------------------------------------------------------------------------------------------
+'''
 @app.route('/', methods = ['POST', 'GET'])
 def index():
     if request.method == 'POST':
@@ -53,13 +67,22 @@ def game_index():
     if request.method == 'POST':
         correct = check_answer(request.form['selected'], request.args.get('question_id'))
         return render_template('grade.html', grade=correct)
-    current_game = db.session.execute(db.select(Game).order_by(Game.id.desc())).scalars().first()
-    game_id = current_game.id
-    question = db.session.execute(db.select(Question).filter(Question.game_id==game_id, Question.guess==None)).scalars().first()
-    return render_template('baseQuestion.html', question_text=question.question_text, choices=question.choices, question_id=question.id)
+    
+    else:
+        current_game = db.session.execute(db.select(Game).order_by(Game.id.desc())).scalars().first()
+        game_id = current_game.id
+        unanswered_questions = db.session.execute(db.select(Question).filter(Question.game_id==game_id, Question.guess==None)).scalars().all()
+        question = unanswered_questions[0]
+        progress = f"{len(current_game.questions) - len(unanswered_questions)}/{len(current_game.questions)}"
+        return render_template('baseQuestion.html', question_text=question.question_text, choices=question.choices, question_id=question.id, progress=progress)
 
 
-
+'''
+-----------------------------------------------------------------------------------------------
+                                    Server Functions
+-----------------------------------------------------------------------------------------------
+'''
+#GETs raw data from trivia api. calls @parse_questions
 def pull_questions(game):
     base_url = "https://opentdb.com/api.php?"
     other_query = "amount=10&type=multiple"
@@ -68,6 +91,7 @@ def pull_questions(game):
     return parse_questions(response, game)
 
 
+#keeping the long parsing code into it's own function and loop
 def parse_questions(response, game):
     if response['response_code'] == 0:
         for question in response['results']:
@@ -88,6 +112,7 @@ def parse_questions(response, game):
         return 1
     
 
+#handles the logic for submiting answers
 def check_answer(selected, question_id):
     question = db.session.execute(db.select(Question).filter(Question.id==question_id)).scalars().first()
     question.guess = selected
